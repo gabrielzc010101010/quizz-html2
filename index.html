@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: O Futuro da IA daqui a 5 Anos</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            background-color: #1e293b;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 650px;
+            width: 100%;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: #38bdf8;
+            margin-bottom: 8px;
+        }
+
+        .progress {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin-bottom: 20px;
+        }
+
+        .question {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn-option {
+            background-color: #334155;
+            color: #f8fafc;
+            border: 2px solid transparent;
+            padding: 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-option:hover:not([disabled]) {
+            background-color: #475569;
+            border-color: #38bdf8;
+        }
+
+        .btn-option.correct {
+            background-color: #15803d;
+            border-color: #22c55e;
+        }
+
+        .btn-option.wrong {
+            background-color: #b91c1c;
+            border-color: #ef4444;
+        }
+
+        .btn-next {
+            margin-top: 24px;
+            background-color: #0284c7;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            display: none;
+        }
+
+        .btn-next:hover {
+            background-color: #0369a1;
+        }
+
+        .result-screen {
+            text-align: center;
+            display: none;
+        }
+
+        .result-screen h2 {
+            font-size: 1.8rem;
+            color: #38bdf8;
+            margin-bottom: 12px;
+        }
+
+        .result-screen p {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            color: #cbd5e1;
+        }
+
+        .btn-restart {
+            background-color: #38bdf8;
+            color: #0f172a;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-restart:hover {
+            background-color: #7dd3fc;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <div id="quiz-screen">
+            <h1>Quiz: IA no Futuro Próximo</h1>
+            <div class="progress" id="progress">Pergunta 1 de 4</div>
+            <div class="question" id="question-text">Carregando pergunta...</div>
+            <div class="options" id="options-container"></div>
+            <button class="btn-next" id="btn-next" onclick="nextQuestion()">Próxima Pergunta</button>
+        </div>
+
+        <div class="result-screen" id="result-screen">
+            <h2>Quiz Concluído!</h2>
+            <p id="final-score"></p>
+            <button class="btn-restart" onclick="restartQuiz()">Refazer Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Qual tendência tecnológica deve dominar a automação de tarefas complexas nos próximos 5 anos?",
+                options: [
+                    "IA Agênica (agentes autônomos que planejam e executam ações)",
+                    "Chatbots estáticos baseados apenas em regras simples",
+                    "Disquetes de armazenamento local",
+                    "Calculadoras programáveis sem acesso à rede"
+                ],
+                answer: 0
+            },
+            {
+                question: "Como os modelos de linguagem menores (SLMs) devem evoluir até lá?",
+                options: [
+                    "Deixarão de existir devido ao alto custo de energia",
+                    "Serão executados diretamente em dispositivos locais (smartphones/notebooks) com mais privacidade e menor latência",
+                    "Serão permitidos apenas em supercomputadores governamentais",
+                    "Funcionarão apenas quando conectados via cabo físico de rede"
+                ],
+                answer: 1
+            },
+            {
+                question: "Qual deve ser o principal impacto da inteligência artificial no mercado de trabalho?",
+                options: [
+                    "Extinção total de todas as profissões humanas sem novas oportunidades",
+                    "Aumento da automação de tarefas rotineiras e requalificação da força de trabalho para funções estratégicas",
+                    "Proibição do uso de computadores nas rotinas de escritórios",
+                    "Nenhuma alteração, o mercado funcionará da mesma forma dos anos 1990"
+                ],
+                answer: 1
+            },
+            {
+                question: "De que maneira a IA deve impactar a pesquisa científica nos próximos anos?",
+                options: [
+                    "Substituindo completamente todos os cientistas das universidades",
+                    "Acelerando a descoberta de novos medicamentos e materiais ao analisar grandes volumes de dados em segundos",
+                    "Interrompendo novas descobertas na área médica por falta de dados",
+                    "Limitando-se ao uso exclusivo em jogos eletrônicos antigos"
+                ],
+                answer: 1
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        const questionTextElem = document.getElementById("question-text");
+        const optionsContainerElem = document.getElementById("options-container");
+        const progressElem = document.getElementById("progress");
+        const btnNext = document.getElementById("btn-next");
+        const quizScreen = document.getElementById("quiz-screen");<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: O Futuro da IA daqui a 5 Anos</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            background-color: #1e293b;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 650px;
+            width: 100%;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: #38bdf8;
+            margin-bottom: 8px;
+        }
+
+        .progress {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin-bottom: 20px;
+        }
+
+        .question {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn-option {
+            background-color: #334155;
+            color: #f8fafc;
+            border: 2px solid transparent;
+            padding: 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-option:hover:not([disabled]) {
+            background-color: #475569;
+            border-color: #38bdf8;
+        }
+
+        .btn-option.correct {
+            background-color: #15803d;
+            border-color: #22c55e;
+        }
+
+        .btn-option.wrong {
+            background-color: #b91c1c;
+            border-color: #ef4444;
+        }
+
+        .btn-next {
+            margin-top: 24px;
+            background-color: #0284c7;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            display: none;
+        }
+
+        .btn-next:hover {
+            background-color: #0369a1;
+        }
+
+        .result-screen {
+            text-align: center;
+            display: none;
+        }
+
+        .result-screen h2 {
+            font-size: 1.8rem;
+            color: #38bdf8;
+            margin-bottom: 12px;
+        }
+
+        .result-screen p {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            color: #cbd5e1;
+        }
+
+        .btn-restart {
+            background-color: #38bdf8;
+            color: #0f172a;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-restart:hover {
+            background-color: #7dd3fc;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <div id="quiz-screen">
+            <h1>Quiz: IA no Futuro Próximo</h1>
+            <div class="progress" id="progress">Pergunta 1 de 4</div>
+            <div class="question" id="question-text">Carregando pergunta...</div>
+            <div class="options" id="options-container"></div>
+            <button class="btn-next" id="btn-next" onclick="nextQuestion()">Próxima Pergunta</button>
+        </div>
+
+        <div class="result-screen" id="result-screen">
+            <h2>Quiz Concluído!</h2>
+            <p id="final-score"></p>
+            <button class="btn-restart" onclick="restartQuiz()">Refazer Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Qual tendência tecnológica deve dominar a automação de tarefas complexas nos próximos 5 anos?",
+                options: [
+                    "IA Agênica (agentes autônomos que planejam e executam ações)",
+                    "Chatbots estáticos baseados apenas em regras simples",
+                    "Disquetes de armazenamento local",
+                    "Calculadoras programáveis sem acesso à rede"
+                ],
+                answer: 0
+            },
+            {
+                question: "Como os modelos de linguagem menores (SLMs) devem evoluir até lá?",
+                options: [
+                    "Deixarão de existir devido ao alto custo de energia",
+                    "Serão executados diretamente em dispositivos locais (smartphones/notebooks) com mais privacidade e menor latência",
+                    "Serão permitidos apenas em supercomputadores governamentais",
+                    "Funcionarão apenas quando conectados via cabo físico de rede"
+                ],
+                answer: 1
+            },
+            {
+                question: "Qual deve ser o principal impacto da inteligência artificial no mercado de trabalho?",
+                options: [
+                    "Extinção total de todas as profissões humanas sem novas oportunidades",
+                    "Aumento da automação de tarefas rotineiras e requalificação da força de trabalho para funções estratégicas",
+                    "Proibição do uso de computadores nas rotinas de escritórios",
+                    "Nenhuma alteração, o mercado funcionará da mesma forma dos anos 1990"
+                ],
+                answer: 1
+            },
+            {
+                question: "De que maneira a IA deve impactar a pesquisa científica nos próximos anos?",
+                options: [
+                    "Substituindo completamente todos os cientistas das universidades",
+                    "Acelerando a descoberta de novos medicamentos e materiais ao analisar grandes volumes de dados em segundos",
+                    "Interrompendo novas descobertas na área médica por falta de dados",
+                    "Limitando-se ao uso exclusivo em jogos eletrônicos antigos"
+                ],
+                answer: 1
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        const questionTextElem = document.getElementById("question-text");
+        const optionsContainerElem = document.getElementById("options-container");
+        const progressElem = document.getElementById("progress");
+        const btnNext = document.getElementById("btn-next");
+        const quizScreen = document.getElementById("quiz-screen");
+        const resultScreen = document.getElementById("result-screen");
+        const finalScoreElem = document.getElementById("final-score");
+
+        function loadQuestion() {
+            btnNext.style.display = "none";
+            const currentQ = questions[currentQuestionIndex];
+            
+            progressElem.innerText = `Pergunta ${currentQuestionIndex + 1} de ${questions.length}`;
+            questionTextElem.innerText = currentQ.question;
+            optionsContainerElem.innerHTML = "";
+
+            currentQ.options.forEach((optionText, index) => {
+                const btn = document.createElement("button");
+                btn.classList.add("btn-option");
+                btn.innerText = optionText;
+                btn.onclick = () => selectOption(index, btn);
+                optionsContainerElem.appendChild(btn);
+            });
+        }
+
+        function selectOption(selectedIndex, selectedBtn) {
+            const currentQ = questions[currentQuestionIndex];
+            const allButtons = optionsContainerElem.querySelectorAll(".btn-option");
+
+            allButtons.forEach((btn, index) => {
+                btn.disabled = true;
+                if (index === currentQ.answer) {
+                    btn.classList.add("correct");
+                }
+            });
+
+            if (selectedIndex === currentQ.answer) {
+                score++;
+            } else {
+                selectedBtn.classList.add("wrong");
+            }
+
+            btnNext.style.display = "block";
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizScreen.style.display = "none";
+            resultScreen.style.display = "block";
+            finalScoreElem.innerText = `Você acertou ${score} de ${questions.length} perguntas!`;
+        }
+
+        function restartQuiz() {
+            score = 0;
+            currentQuestionIndex = 0;
+            resultScreen.style.display = "none";
+            quizScreen.style.display = "block";
+            loadQuestion();
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
+        const resultScreen = document.getElementById("result-screen");
+        const finalScoreElem = document.getElementById("final-score");
+
+        function loadQuestion() {
+            btnNext.style.display = "none";
+            const currentQ = questions[currentQuestionIndex];
+            
+            progressElem.innerText = `Pergunta ${currentQuestionIndex + 1} de ${questions.length}`;
+            questionTextElem.innerText = currentQ.question;
+            optionsContainerElem.innerHTML = "";
+
+            currentQ.options.forEach((optionText, index) => {
+                const btn = document.createElement("button");
+                btn.classList.add("btn-option");
+                btn.innerText = optionText;
+                btn.onclick = () => selectOption(index, btn);
+                optionsContainerElem.appendChild(btn);
+            });
+        }
+
+        function selectOption(selectedIndex, selectedBtn) {
+            const currentQ = questions[currentQuestionIndex];
+            const allButtons = optionsContainerElem.querySelectorAll(".btn-option");
+
+            allButtons.forEach((btn, index) => {
+                btn.disabled = true;
+                if (index === currentQ.answer) {
+                    btn.classList.add("correct");
+                }
+            });
+
+            if (selectedIndex === currentQ.answer) {
+                score++;
+            } else {
+                selectedBtn.classList.add("wrong");
+            }
+
+            btnNext.style.display = "block";
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizScreen.style.display = "none";
+            resultScreen.style.display = "block";
+            finalScoreElem.innerText = `Você acertou ${score} de ${questions.length} perguntas!`;
+        }
+
+        function restartQuiz() {
+            score = 0;
+            currentQuestionIndex = 0;
+            resultScreen.style.display = "none";
+            quizScreen.style.display = "block";
+            loadQuestion();
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
